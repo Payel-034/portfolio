@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCA Portfolio | SRM University</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    /* ----- CUSTOM STYLES ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0a0f0f;
+      color: #f0f0f0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Three.js Canvas */
+    canvas {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Content Layer */
+    .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(10, 15, 15, 0.85) !important;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+      padding: 1rem 0;
+    }
+
+    .navbar-brand {
+      color: #f0f0f0 !important;
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+    }
+
+    .navbar-brand img {
+      transition: transform 0.3s ease;
+    }
+
+    .navbar-brand:hover img {
+      transform: rotate(360deg);
+    }
+
+    .nav-link {
+      color: #f0f0f0 !important;
+      font-weight: 500;
+      margin: 0 10px;
+      position: relative;
+      padding: 5px 0 !important;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #00d4ff;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .nav-link:hover {
+      color: #00d4ff !important;
+    }
+
+    /* Sections */
+    section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 100px 0;
+    }
+
+    /* Headings */
+    h1, h2 {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 2rem;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      background: linear-gradient(45deg, #fff, #00d4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    h2 {
+      color: #fff;
+      font-size: 2.5rem;
+    }
+
+    h2:after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -10px;
+      width: 80px;
+      height: 4px;
+      background: #00d4ff;
+      box-shadow: 0 0 20px #00d4ff;
+      border-radius: 2px;
+    }
+
+    /* Glass Card Effect */
+    .glass-card {
+      background: rgba(20, 30, 40, 0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 25px;
+      padding: 35px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      transition: all 0.4s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+      border-color: rgba(0, 212, 255, 0.3);
+    }
+
+    /* Button Styles */
+    .btn-neon {
+      background: transparent;
+      border: 2px solid #00d4ff;
+      color: #00d4ff;
+      border-radius: 50px;
+      padding: 12px 35px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .btn-neon::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+      transition: left 0.5s ease;
+      z-index: -1;
+    }
+
+    .btn-neon:hover::before {
+      left: 100%;
+    }
+
+    .btn-neon:hover {
+      background: #00d4ff;
+      color: #0a0f0f;
+      box-shadow: 0 0 30px #00d4ff;
+      transform: scale(1.05);
+    }
+
+    /* Profile Photo Styles */
+    .profile-img-container {
+      position: relative;
+      width: 350px;
+      height: 350px;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+
+    .profile-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 4px solid #00d4ff;
+      box-shadow: 0 0 40px rgba(0, 212, 255, 0.5);
+      transition: all 0.5s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .profile-img:hover {
+      transform: scale(1.05) rotate(5deg);
+      box-shadow: 0 0 60px rgba(0, 212, 255, 0.8);
+    }
+
+    /* Pulse Animation */
+    .pulse-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid #00d4ff;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        width: 100%;
+        height: 100%;
+        opacity: 0.5;
+      }
+      70% {
+        width: 120%;
+        height: 120%;
+        opacity: 0;
+      }
+      100% {
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+      }
+    }
+
+    /* Floating Animation */
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-15px);
+      }
+    }
+
+    /* Small Profile Photo */
+    .profile-img-small {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 3px solid #00d4ff;
+      object-fit: cover;
+      margin-right: 20px;
+      box-shadow: 0 0 25px rgba(0, 212, 255, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    .profile-img-small:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 35px rgba(0, 212, 255, 0.8);
+    }
+
+    /* Skill Icons */
+    .skill-icon {
+      font-size: 3.5rem;
+      color: #00d4ff;
+      margin-bottom: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover .skill-icon {
+      transform: scale(1.2) rotate(360deg);
+      color: #fff;
+    }
+
+    /* Project Cards */
+    .project-card {
+      background: rgba(30, 40, 50, 0.7);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 25px;
+      padding: 30px 25px;
+      transition: all 0.4s ease;
+      height: 100%;
+      text-align: center;
+    }
+
+    .project-card:hover {
+      background: rgba(40, 60, 80, 0.8);
+      border-color: #00d4ff;
+      transform: translateY(-15px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0, 212, 255, 0.3);
+    }
+
+    .project-card i {
+      transition: all 0.4s ease;
+    }
+
+    .project-card:hover i {
+      transform: rotateY(180deg);
+      color: #fff;
+    }
+
+    /* Form Controls */
+    .form-control {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(5px);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: #00d4ff;
+      box-shadow: 0 0 0 0.3rem rgba(0, 212, 255, 0.25);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .form-control::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Social Icons */
+    .social-icon {
+      display: inline-block;
+      width: 50px;
+      height: 50px;
+      line-height: 50px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      margin: 0 8px;
+      transition: all 0.3s ease;
+      color: #fff;
+    }
+
+    .social-icon:hover {
+      background: #00d4ff;
+      transform: translateY(-5px) scale(1.1);
+      color: #0a0f0f;
+      box-shadow: 0 10px 20px rgba(0, 212, 255, 0.4);
+    }
+
+    /* Footer */
+    footer {
+      background: rgba(10, 15, 15, 0.9);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(0, 212, 255, 0.2);
+      padding: 40px 0;
+    }
+
+    /* Smooth Scroll */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 991px) {
+      h1 {
+        font-size: 2.8rem;
+      }
+      
+      h2 {
+        font-size: 2.2rem;
+      }
+      
+      .profile-img-container {
+        width: 280px;
+        height: 280px;
+        margin-bottom: 40px;
+      }
+      
+      section {
+        padding: 80px 0;
+        text-align: center;
+      }
+      
+      h2:after {
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .profile-img-container {
+        width: 220px;
+        height: 220px;
+      }
+      
+      h1 {
+        font-size: 2.2rem;
+      }
+      
+      .navbar-brand {
+        font-size: 1.2rem;
+      }
+      
+      .profile-img-small {
+        width: 70px;
+        height: 70px;
+      }
+    }
+
+    /* Loading Animation */
+    @keyframes glow {
+      0% {
+        text-shadow: 0 0 10px #00d4ff;
+      }
+      50% {
+        text-shadow: 0 0 20px #00d4ff, 0 0 30px #00d4ff;
+      }
+      100% {
+        text-shadow: 0 0 10px #00d4ff;
+      }
+    }
+
+    .glow-text {
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #1a1f1f;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #00d4ff;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00a3cc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Content Layer -->
+  <div class="content">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="#home">
+          <img src="profile.jpg" 
+               alt="SRM Logo" 
+               class="rounded-circle me-2" 
+               style="width: 35px; height: 35px; border: 2px solid #00d4ff;">
+          <span class="glow-text">SRM_MCA</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+            <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
+            <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+            <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section with Photo -->
+    <section id="home">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-7 order-2 order-lg-1">
+            <h1 class="display-3 fw-bold">Hi, I'm <span style="color: #00d4ff;">Payel</span></h1>
+            <p class="lead fs-2">Full Stack Devolpoer</p>
+            <p class="fs-5 text-white-50 mb-4">Building the future, one line of code at a time. Specialized in Full-Stack Development & 3D Web Experiences.</p>
+            <div class="d-flex gap-3">
+              <a href="#contact" class="btn btn-neon">Get in touch</a>
+              <a href="#projects" class="btn btn-neon">View Work</a>
+            </div>
+            
+            <!-- Social Links in Hero -->
+            <div class="mt-5">
+              <a href="https://github.com/Payel-034" class="social-icon"><i class="fab fa-github"></i></a>
+              <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+              <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+              <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+            </div>
+          </div>
+          <div class="col-lg-5 order-1 order-lg-2 text-center mb-5 mb-lg-0">
+            <div class="profile-img-container float-animation">
+              <!-- REPLACE THIS WITH YOUR PHOTO URL -->
+              <img src="profile.jpg" 
+                   alt="Payel- Profile Photo" 
+                   class="profile-img">
+              <div class="pulse-ring"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section with Photo -->
+    <section id="about">
+      <div class="container">
+        <h2>About Me</h2>
+        <div class="row">
+          <div class="col-lg-10">
+            <div class="glass-card">
+              <div class="d-flex align-items-center mb-4">
+                <!-- REPLACE THIS WITH YOUR SMALL PHOTO URL -->
+                <img src="profile.jpg" 
+                     alt="Payel" 
+                     class="profile-img-small">
+                <div>
+                  <h3 class="mb-1">Payel</h3>
+                  <p class="text-white-50 mb-0">
+                    <i class="fas fa-graduation-cap me-2" style="color: #00d4ff;"></i>
+                    Master of Computer Applications (MCA)
+                  </p>
+                  <p class="text-white-50">
+                    <i class="fas fa-university me-2" style="color: #00d4ff;"></i>
+                    SRM University, Chennai
+                  </p>
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-8">
+                  <p class="fs-5">I'm a passionate tech enthusiast currently pursuing my MCA at <strong class="text-info">SRM University</strong>. With a strong foundation in computer applications and a keen interest in modern web technologies, I strive to create impactful digital solutions.</p>
+                  <p class="fs-5">My journey in tech started with curiosity and has evolved into a deep passion for full-stack development, 3D web experiences, and solving real-world problems through innovative technology.</p>
+                </div>
+                <div class="col-md-4">
+                  <div class="bg-dark bg-opacity-25 p-4 rounded-4">
+                    <h5 class="text-info mb-3">Quick Info</h5>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-info"></i> Chennai, India</p>
+                    <p class="mb-2"><i class="fas fa-envelope me-2 text-info"></i>cpayel034@gmail.com</p>
+                    <p class="mb-2"><i class="fas fa-phone me-2 text-info"></i> +91 45632147</p>
+                    <p class="mb-0"><i class="fas fa-calendar me-2 text-info"></i> MCA (2025-2027)</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills">
+      <div class="container">
+        <h2>Technical Skills</h2>
+        <div class="row g-4">
+          <div class="col-md-3 col-6">
+            <div class="glass-card text-center">
+              <i class="fab fa-html5 skill-icon"></i>
+              <h5>HTML5</h5>
+              <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-info" style="width: 95%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="glass-card text-center">
+              <i class="fab fa-css3-alt skill-icon"></i>
+              <h5>CSS3</h5>
+              <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-info" style="width: 90%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="glass-card text-center">
+              <i class="fab fa-js skill-icon"></i>
+              <h5>JavaScript</h5>
+              <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-info" style="width: 88%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="glass-card text-center">
+              <i class="fab fa-react skill-icon"></i>
+              <h5>React</h5>
+              <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-info" style="width: 85%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="glass-card text-center">
+              <i class="fab fa-python skill-icon"></i>
+              <h5>Python</h5>
+              <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-info" style="width: 82%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="glass-card text-center">
+              <i class="fas fa-database skill-icon"></i>
+              <h5>MongoDB</h5>
+              <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-info" style="width: 80%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="glass-card text-center">
+              <i class="fab fa-node skill-icon"></i>
+              <h5>Node.js</h5>
+              <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-info" style="width: 83%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="glass-card text-center">
+              <i class="fas fa-code skill-icon"></i>
+              <h5>C++</h5>
+              <div class="progress mt-3" style="height: 5px;">
+                <div class="progress-bar bg-info" style="width: 75%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects">
+      <div class="container">
+        <h2>Featured Projects</h2>
+        <div class="row g-4">
+          <div class="col-lg-4 col-md-6">
+            <div class="project-card">
+              <div class="project-img mb-3">
+                <i class="fas fa-cube fa-4x" style="color: #00d4ff;"></i>
+              </div>
+              <h4>3D Interactive Portfolio</h4>
+              <p class="text-white-50 mb-3">A stunning portfolio with Three.js and Bootstrap 5. Features interactive particle background and glassmorphism design.</p>
+              <div class="d-flex justify-content-center gap-2">
+                <span class="badge bg-info">Three.js</span>
+                <span class="badge bg-info">Bootstrap 5</span>
+                <span class="badge bg-info">JavaScript</span>
+              </div>
+              <div class="mt-4">
+                <a href="#" class="btn btn-outline-info btn-sm me-2">Live Demo</a>
+                <a href="#" class="btn btn-outline-info btn-sm">GitHub</a>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="project-card">
+              <div class="project-img mb-3">
+                <i class="fas fa-store fa-4x" style="color: #00d4ff;"></i>
+              </div>
+              <h4>E‑commerce Platform</h4>
+              <p class="text-white-50 mb-3">Full‑stack MERN application with user authentication, payment gateway integration, and comprehensive admin panel.</p>
+              <div class="d-flex justify-content-center gap-2">
+                <span class="badge bg-info">MongoDB</span>
+                <span class="badge bg-info">Express</span>
+                <span class="badge bg-info">React</span>
+                <span class="badge bg-info">Node.js</span>
+              </div>
+              <div class="mt-4">
+                <a href="#" class="btn btn-outline-info btn-sm me-2">Live Demo</a>
+                <a href="#" class="btn btn-outline-info btn-sm">GitHub</a>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+            <div class="project-card">
+              <div class="project-img mb-3">
+                <i class="fas fa-robot fa-4x" style="color: #00d4ff;"></i>
+              </div>
+              <h4>SRM AI Chatbot</h4>
+              <p class="text-white-50 mb-3">AI‑powered chatbot specifically designed to answer queries related to SRM University curriculum and campus life.</p>
+              <div class="d-flex justify-content-center gap-2">
+                <span class="badge bg-info">Python</span>
+                <span class="badge bg-info">TensorFlow</span>
+                <span class="badge bg-info">Flask</span>
+                <span class="badge bg-info">NLP</span>
+              </div>
+              <div class="mt-4">
+                <a href="#" class="btn btn-outline-info btn-sm me-2">Live Demo</a>
+                <a href="#" class="btn btn-outline-info btn-sm">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+      <div class="container">
+        <h2>Get In Touch</h2>
+        <div class="row">
+          <div class="col-lg-8 mx-auto">
+            <div class="glass-card">
+              <div class="text-center mb-4">
+                <!-- REPLACE THIS WITH YOUR CONTACT PHOTO URL -->
+                <img src="profile.jpg" 
+                     alt="Payel" 
+                     class="rounded-circle mb-3" 
+                     style="width: 120px; height: 120px; border: 4px solid #00d4ff; object-fit: cover;">
+                <h3 class="text-info">Let's Connect!</h3>
+                <p class="text-white-50">Feel free to reach out for collaborations or just a friendly chat</p>
+              </div>
+              
+              <div class="row mb-4">
+                <div class="col-md-4 text-center mb-3 mb-md-0">
+                  <div class="bg-dark bg-opacity-25 p-3 rounded-4">
+                    <i class="fas fa-phone fa-2x text-info mb-2"></i>
+                    <p class="mb-0 small">+91 98765 43210</p>
+                  </div>
+                </div>
+                <div class="col-md-4 text-center mb-3 mb-md-0">
+                  <div class="bg-dark bg-opacity-25 p-3 rounded-4">
+                    <i class="fas fa-envelope fa-2x text-info mb-2"></i>
+                    <p class="mb-0 small">cpayel034@gmail.com</p>
+                  </div>
+                </div>
+                <div class="col-md-4 text-center">
+                  <div class="bg-dark bg-opacity-25 p-3 rounded-4">
+                    <i class="fas fa-map-marker-alt fa-2x text-info mb-2"></i>
+                    <p class="mb-0 small">Chennai, India</p>
+                  </div>
+                </div>
+              </div>
+
+              <form>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <input type="text" class="form-control" placeholder="Your Name">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <input type="email" class="form-control" placeholder="Email Address">
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <input type="text" class="form-control" placeholder="Subject">
+                </div>
+                <div class="mb-3">
+                  <textarea class="form-control" rows="5" placeholder="Your Message"></textarea>
+                </div>
+                <button type="submit" class="btn btn-neon w-100">Send Message</button>
+              </form>
+
+              <div class="text-center mt-4">
+                <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-icon"><i class="fab fa-Facebook"></i></a>
+                <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center">
+      <div class="container">
+        <div class="d-flex align-items-center justify-content-center mb-3">
+          <img src="pro" 
+               alt="SRM Logo" 
+               class="rounded-circle me-2" 
+               style="width: 35px; height: 35px; border: 2px solid #00d4ff;">
+          <p class="mb-0 fw-bold">Made with love ❤ by payel</p>
+        </div>
+        <p class="mb-0 text-white-50 small">Crafted with <i class="fas fa-heart text-danger"></i> using Bootstrap 5 & Three.js</p>
+      </div>
+    </footer>
+
+  </div> <!-- /.content -->
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // ----- THREE.JS BACKGROUND -----
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0f0f);
+    
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 35;
+    
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    document.body.appendChild(renderer.domElement);
+
+    // Create Particles with different colors
+    const particlesGeometry = new THREE.BufferGeometry();
+    const particlesCount = 2500;
+    const posArray = new Float32Array(particlesCount * 3);
+    const colorArray = new Float32Array(particlesCount * 3);
+
+    for(let i = 0; i < particlesCount * 3; i += 3) {
+      // Position
+      posArray[i] = (Math.random() - 0.5) * 100;
+      posArray[i+1] = (Math.random() - 0.5) * 100;
+      posArray[i+2] = (Math.random() - 0.5) * 100;
+      
+      // Colors (mix of cyan and white)
+      const color = new THREE.Color();
+      if (Math.random() > 0.7) {
+        color.setHSL(0.6, 1, 0.5); // Cyan
+      } else {
+        color.setHSL(0, 0, 0.8); // Whiteish
+      }
+      
+      colorArray[i] = color.r;
+      colorArray[i+1] = color.g;
+      colorArray[i+2] = color.b;
+    }
+    
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+
+    const particlesMaterial = new THREE.PointsMaterial({
+      size: 0.2,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.8,
+      blending: THREE.AdditiveBlending,
+      sizeAttenuation: true
+    });
+
+    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particlesMesh);
+
+    // Add a central glowing sphere
+    const sphereGeometry = new THREE.SphereGeometry(2, 32, 32);
+    const sphereMaterial = new THREE.MeshBasicMaterial({
+      color: 0x00d4ff,
+      transparent: true,
+      opacity: 0.1
+    });
+    const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+    scene.add(sphere);
+
+    // Mouse interaction
+    let mouseX = 0;
+    let mouseY = 0;
+    
+    document.addEventListener('mousemove', (event) => {
+      mouseX = (event.clientX / window.innerWidth) - 0.5;
+      mouseY = (event.clientY / window.innerHeight) - 0.5;
+    });
+
+    // Animation
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      // Rotate particles
+      particlesMesh.rotation.y += 0.0003;
+      particlesMesh.rotation.x += 0.0002;
+      
+      // Mouse influence
+      particlesMesh.rotation.y += mouseX * 0.0003;
+      particlesMesh.rotation.x += mouseY * 0.0002;
+      
+      // Rotate sphere
+      sphere.rotation.x += 0.001;
+      sphere.rotation.y += 0.002;
+      
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Resize handler
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
